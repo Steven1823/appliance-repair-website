@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -23,7 +23,6 @@ import {
 } from '@/lib/technician-application-options'
 
 type FormErrors = Record<string, string>
-type EmailNotificationState = 'idle' | 'sending' | 'sent' | 'error'
 
 const inputClass =
   'mt-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-purple-600 focus:ring-2 focus:ring-purple-100'
@@ -40,15 +39,12 @@ export default function TechnicianApplication({
 }: {
   mode?: 'full' | 'form-only'
 }) {
-  const submissionIdRef = useRef<string | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [applicationMessage, setApplicationMessage] = useState('')
   const [whatsAppUrl, setWhatsAppUrl] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
-  const [emailNotificationState, setEmailNotificationState] = useState<EmailNotificationState>('idle')
-  const [emailNotificationMessage, setEmailNotificationMessage] = useState('')
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
@@ -85,8 +81,6 @@ export default function TechnicianApplication({
     if (Object.keys(nextErrors).length > 0) {
       setApplicationMessage('')
       setWhatsAppUrl('')
-      setEmailNotificationState('idle')
-      setEmailNotificationMessage('')
       return
     }
 
@@ -122,49 +116,7 @@ export default function TechnicianApplication({
 
     setApplicationMessage(application)
     setWhatsAppUrl(url)
-    setEmailNotificationState('sending')
-    setEmailNotificationMessage('Sending your application details to Applicare by email…')
     window.open(url, '_blank', 'noopener,noreferrer')
-    const submissionId = submissionIdRef.current ?? crypto.randomUUID()
-    submissionIdRef.current = submissionId
-
-    try {
-      const response = await fetch('/api/technician-applications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          submissionId,
-          fullName,
-          phone,
-          nationalId,
-          county,
-          town,
-          otherCounties,
-          appliances: selectedAppliances,
-          brands: selectedBrands,
-          otherBrands,
-          experience,
-          training,
-          transport,
-          tools,
-          consent,
-        }),
-      })
-      const result = await response.json() as { message?: string }
-      if (!response.ok) {
-        throw new Error(result.message || 'The email notification could not be sent.')
-      }
-
-      setEmailNotificationState('sent')
-      setEmailNotificationMessage(result.message || 'Your application details have been emailed to Applicare.')
-    } catch (error) {
-      setEmailNotificationState('error')
-      setEmailNotificationMessage(
-        error instanceof Error
-          ? error.message
-          : 'The email notification could not be sent. Please continue with WhatsApp.',
-      )
-    }
   }
 
   async function copyApplication() {
@@ -303,11 +255,11 @@ export default function TechnicianApplication({
           <div className="mb-10 text-center">
             <p className="font-bold uppercase tracking-wider text-orange-600">Take the next step</p>
             <h2 className="mt-2 text-3xl font-bold text-gray-900 sm:text-4xl">Technician application</h2>
-            <p className="mt-4 text-gray-600">Complete your profile. We email your details to Applicare and prepare a WhatsApp message for you to review and send.</p>
+            <p className="mt-4 text-gray-600">Complete your profile and send your application to Applicare in WhatsApp.</p>
             <p className="mt-2 text-sm text-gray-500"><span className="text-red-600">*</span> Required fields</p>
           </div>
 
-          <form noValidate onSubmit={handleSubmit} onChange={() => { submissionIdRef.current = null }} className="space-y-6">
+          <form noValidate onSubmit={handleSubmit} className="space-y-6">
             <fieldset className={sectionCardClass}>
               <legend className="px-2 text-xl font-bold text-gray-900">01. About you</legend>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -428,13 +380,13 @@ export default function TechnicianApplication({
 
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm leading-relaxed text-blue-950">
               <p className="font-bold">Before you apply</p>
-              <p className="mt-1">We email your application details to Applicare when you submit this form. To complete your WhatsApp application, press Send in WhatsApp, then share clear photos of your ID and any certificates in the same conversation.</p>
+              <p className="mt-1">Review your prepared WhatsApp message and press Send to submit your application. Then share clear photos of your ID and any certificates in the same conversation.</p>
               <p className="mt-2">Questions? Call 0704 118 177 or 0716 029 811.</p>
             </div>
 
-            <button type="submit" disabled={emailNotificationState === 'sending'} className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-6 py-4 font-bold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-200 disabled:cursor-wait disabled:opacity-70">
+            <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-6 py-4 font-bold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-200">
               <MessageCircle size={20} aria-hidden="true" />
-              {emailNotificationState === 'sending' ? 'Sending application email…' : 'Prepare application in WhatsApp'}
+              Prepare application in WhatsApp
             </button>
           </form>
 
@@ -447,14 +399,6 @@ export default function TechnicianApplication({
                   <p className="mt-2 text-sm leading-relaxed text-green-900">
                     WhatsApp should open with your message. Review it and press <strong>Send</strong> to send your application in WhatsApp. If it did not open, use the button below. Then send photos of your ID and certificates in the same conversation.
                   </p>
-                  {emailNotificationMessage && (
-                    <p
-                      className={`mt-3 text-sm font-medium ${emailNotificationState === 'error' ? 'text-red-800' : 'text-green-900'}`}
-                      role="status"
-                    >
-                      {emailNotificationMessage}
-                    </p>
-                  )}
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                     <button type="button" onClick={openWhatsApp} className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-5 py-3 font-bold text-white hover:bg-green-700">
                       <MessageCircle size={18} aria-hidden="true" /> Open WhatsApp

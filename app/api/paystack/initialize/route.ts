@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { calculateDepositAmount, pricedServices } from '@/lib/service-pricing'
 import {
-  getSiteOrigin,
   initializePaymentSchema,
   isAllowedRequestOrigin,
   noStoreHeaders,
@@ -21,10 +20,73 @@ function getPaystackConfig() {
   }
 }
 
+function getRequestOrigin(request: NextRequest): string {
+  const proto = request.headers.get('x-forwarded-proto')
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
+
+  if (proto && host) {
+    return `${proto}://${host}`
+  }
+
+  return request.nextUrl.origin
+}
+
+function resolveCallbackUrl(request: NextRequest): string {
+  const fallback = `${getRequestOrigin(request)}/api/paystack/callback`
+  const configured = process.env.PAYSTACK_CALLBACK_URL
+
+  if (!configured) {
+    return fallback
+  }
+
+  try {
+    const callback = new URL(configured)
+    const isLocalhost = callback.hostname === 'localhost' || callback.hostname === '127.0.0.1'
+    const requestHost = new URL(fallback).hostname
+    const requestIsLocalhost = requestHost === 'localhost' || requestHost === '127.0.0.1'
+
+    // Ignore localhost callback config when handling non-local requests.
+    if (isLocalhost && !requestIsLocalhost) {
+      return fallback
+    }
+
+    return callback.toString()
+  } catch {
+    return fallback
+  }
+}
+
+async function parsePaystackPayload(response: Response): Promise<{
+  status?: boolean
+  message?: string
+  data?: {
+    authorization_url?: string
+    reference?: string
+  }
+}> {
+  const raw = await response.text()
+  if (!raw) {
+    return {}
+  }
+
+  try {
+    return JSON.parse(raw) as {
+      status?: boolean
+      message?: string
+      data?: {
+        authorization_url?: string
+        reference?: string
+      }
+    }
+  } catch {
+    return { message: 'Paystack returned an invalid response format.' }
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const requestOrigin = request.headers.get('origin')
-    if (!isAllowedRequestOrigin(requestOrigin, request.nextUrl.origin)) {
+    if (!isAllowedRequestOrigin(requestOrigin, getRequestOrigin(request))) {
       return NextResponse.json(
         { message: 'Forbidden origin' },
         { status: 403, headers: noStoreHeaders() },
@@ -58,7 +120,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { secretKey } = getPaystackConfig()
-    const callbackUrl = process.env.PAYSTACK_CALLBACK_URL || `${getSiteOrigin()}/api/paystack/callback`
+    const callbackUrl = resolveCallbackUrl(request)
     const amountKes = calculateDepositAmount(service.priceKes)
     const amountKobo = amountKes * 100
 
@@ -91,14 +153,7 @@ export async function POST(request: NextRequest) {
       cache: 'no-store',
     })
 
-    const initData = await initResponse.json() as {
-      status?: boolean
-      message?: string
-      data?: {
-        authorization_url?: string
-        reference?: string
-      }
-    }
+    const initData = await parsePaystackPayload(initResponse)
 
     if (!initResponse.ok || !initData.status || !initData.data?.authorization_url) {
       return NextResponse.json(

@@ -14,8 +14,6 @@
     "dev": "next dev",
     "preview": "pnpm cf:build && wrangler pages dev .vercel/output/static",
     "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "d1:local:migrate": "wrangler d1 migrations apply applicare --local",
-    "d1:remote:migrate": "wrangler d1 migrations apply applicare --remote",
     "lint": "eslint .",
     "start": "next start"
   },

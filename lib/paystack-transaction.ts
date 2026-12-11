@@ -1,14 +1,10 @@
 import { z } from 'zod'
-import type { BookingEmailDetails } from './email'
 
 interface PaystackTransaction {
   status?: string
   reference?: string
   amount?: number
   currency?: string
-  customer?: {
-    email?: string
-  }
   metadata?: Record<string, unknown>
 }
 
@@ -91,10 +87,10 @@ export async function verifyPaystackTransaction(reference: string): Promise<Pays
   return payload.data
 }
 
-export function getPaidBookingEmailDetails(
+export function validatePaidBookingTransaction(
   transaction: PaystackTransaction,
   expectedReference: string,
-): BookingEmailDetails {
+): void {
   if (
     transaction.status !== 'success' ||
     transaction.reference !== expectedReference ||
@@ -109,24 +105,13 @@ export function getPaidBookingEmailDetails(
   }
 
   const metadata = bookingMetadataSchema.safeParse(transaction.metadata)
-  const customerEmail = transaction.customer?.email?.trim()
   if (
     !metadata.success ||
-    !customerEmail ||
-    !z.string().email().safeParse(customerEmail).success ||
     transaction.amount !== metadata.data.depositAmountKes * 100
   ) {
     throw new PaystackVerificationError(
       'PAYSTACK_BOOKING_DETAILS_INVALID',
       'The verified payment is missing valid booking details.',
     )
-  }
-
-  return {
-    ...metadata.data,
-    amountKes: metadata.data.depositAmountKes,
-    customerEmail,
-    paymentProvider: 'paystack',
-    paymentReference: expectedReference,
   }
 }

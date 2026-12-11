@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import RetryBookingEmail from '@/components/RetryBookingEmail'
 
 export const runtime = 'edge'
 
@@ -16,14 +15,13 @@ export const metadata: Metadata = {
 type SearchParams = {
   status?: string
   reference?: string
-  email_status?: string
 }
 
 function getStatusCopy(status?: string) {
   if (status === 'success') {
     return {
       title: 'Payment Confirmed',
-      message: 'Your deposit payment was successful. Our team will contact you shortly to finalize service scheduling.',
+      message: 'Your deposit payment was successful. Use WhatsApp below and share your payment reference to finalize service scheduling.',
       badgeClass: 'bg-green-100 text-green-700',
     }
   }
@@ -59,7 +57,6 @@ export default async function PaymentStatusPage({
   const params = await searchParams
   const status = params.status
   const reference = params.reference
-  const emailStatus = params.email_status
   const copy = getStatusCopy(status)
 
   return (
@@ -77,13 +74,15 @@ export default async function PaymentStatusPage({
           </p>
         )}
 
-        {status === 'success' && emailStatus === 'retryable' && reference && (
-          <RetryBookingEmail reference={reference} />
-        )}
-        {status === 'success' && emailStatus === 'uncertain' && (
-          <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-left text-sm text-amber-950">
-            Your payment succeeded, but email delivery could not be confirmed. To avoid a duplicate notification, please do not retry it. Contact support and share your payment reference.
-          </p>
+        {status === 'success' && (
+          <a
+            href={`https://wa.me/254704118177?${new URLSearchParams({ text: `Hello Applicare, my deposit payment was successful. My reference is ${reference || 'not available'}. Please help me finalize service scheduling.` })}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mb-6 inline-flex rounded-md bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700"
+          >
+            Confirm booking on WhatsApp
+          </a>
         )}
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
