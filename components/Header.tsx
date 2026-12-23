@@ -138,6 +138,12 @@ export default function Header() {
                     Repair
                   </Link>
                   <Link
+                    href="/services/hvac-installation"
+                    className="block px-4 py-3 text-gray-700 hover:text-purple-600 hover:bg-purple-50 font-medium transition-colors duration-300"
+                  >
+                    AC Installation
+                  </Link>
+                  <Link
                     href="/hire-equipments"
                     className="block w-full text-left px-4 py-3 text-gray-700 hover:text-purple-600 hover:bg-purple-50 font-medium transition-colors duration-300"
                   >
@@ -240,6 +246,13 @@ export default function Header() {
                   onClick={() => { setIsOpen(false); setMobileServicesOpen(false); }}
                 >
                   Solar Systems
+                </Link>
+                <Link 
+                  href="/services/hvac-installation" 
+                  className="py-2 text-gray-600 hover:text-purple-600 transition-colors duration-300" 
+                  onClick={() => { setIsOpen(false); setMobileServicesOpen(false); }}
+                >
+                  AC Installation
                 </Link>
                 <Link 
                   href="/hire-equipments" 

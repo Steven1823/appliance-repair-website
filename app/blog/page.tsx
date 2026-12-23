@@ -14,6 +14,7 @@ const categories = [
   'Maintenance Tips',
   'Repair Guides',
   'Energy Efficiency',
+  'Solar Energy',
   'Buying Guides',
   'Services',
   'Consultancy',
@@ -36,7 +37,7 @@ export default function BlogPage() {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'Applicare Blog',
-    description: 'Appliance repair tips, guides and troubleshooting articles for homes in Kenya.',
+    description: 'Appliance repair, solar energy and maintenance guides for homes and businesses in Kenya.',
     url: 'https://applicare.co.ke/blog',
     mainEntity: {
       '@type': 'ItemList',
@@ -66,7 +67,7 @@ export default function BlogPage() {
             Applicare Blog
           </h1>
           <p className="text-blue-200 text-lg max-w-2xl mx-auto mb-8">
-            Expert tips, maintenance guides, and industry insights to help you get the most out of your home appliances.
+            Expert tips, maintenance guides, and energy insights for homes and businesses.
           </p>
           
           {/* Search Bar */}
@@ -116,7 +117,7 @@ export default function BlogPage() {
                       <div className="flex items-center gap-4 text-gray-300 text-sm">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-4 h-4" />
-                          {new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          {post.dateLabel ? `Updated ${post.dateLabel}` : new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-4 h-4" />
@@ -192,7 +193,7 @@ export default function BlogPage() {
                         <div className="flex items-center gap-3 text-sm text-gray-500">
                           <span className="flex items-center gap-1">
                             <Calendar className="w-4 h-4" />
-                            {new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            {post.dateLabel ? `Updated ${post.dateLabel}` : new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                           </span>
                           <span className="flex items-center gap-1">
                             <Clock className="w-4 h-4" />
@@ -200,7 +201,7 @@ export default function BlogPage() {
                           </span>
                         </div>
                         <span className="text-purple-600 font-medium text-sm flex items-center gap-1 group-hover:gap-2 transition-all">
-                          Read <ArrowRight className="w-4 h-4" />
+                          {post.slug === 'solar-installation-in-kenya-2026' ? 'Read Article' : 'Read'} <ArrowRight className="w-4 h-4" />
                         </span>
                       </div>
                     </div>

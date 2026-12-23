@@ -43,8 +43,10 @@ export default function TechnicianApplication({
   const [applicationMessage, setApplicationMessage] = useState('')
   const [whatsAppUrl, setWhatsAppUrl] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
+  const [submissionStatus, setSubmissionStatus] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
@@ -78,6 +80,7 @@ export default function TechnicianApplication({
 
     setErrors(nextErrors)
     setCopyStatus('')
+    setSubmissionStatus('')
     if (Object.keys(nextErrors).length > 0) {
       setApplicationMessage('')
       setWhatsAppUrl('')
@@ -117,6 +120,42 @@ export default function TechnicianApplication({
     setApplicationMessage(application)
     setWhatsAppUrl(url)
     window.open(url, '_blank', 'noopener,noreferrer')
+
+    setIsSubmitting(true)
+    try {
+      const response = await fetch('/api/technician-applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName,
+          phone,
+          county,
+          town,
+          otherCounties,
+          appliances: selectedAppliances,
+          brands: selectedBrands,
+          otherBrands,
+          experience,
+          training,
+          transport,
+          tools,
+          consent,
+        }),
+      })
+      const payload = await response.json() as { message?: string }
+      if (!response.ok) {
+        throw new Error(payload.message || 'Email could not be sent.')
+      }
+      setSubmissionStatus(payload.message || 'Your application was emailed to Applicare.')
+    } catch (error) {
+      setSubmissionStatus(
+        error instanceof Error
+          ? error.message
+          : 'Email could not be sent. You can still send the application in WhatsApp.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   async function copyApplication() {
@@ -255,7 +294,7 @@ export default function TechnicianApplication({
           <div className="mb-10 text-center">
             <p className="font-bold uppercase tracking-wider text-orange-600">Take the next step</p>
             <h2 className="mt-2 text-3xl font-bold text-gray-900 sm:text-4xl">Technician application</h2>
-            <p className="mt-4 text-gray-600">Complete your profile and send your application to Applicare in WhatsApp.</p>
+            <p className="mt-4 text-gray-600">Complete your profile to email your application to Applicare. WhatsApp will also open as a backup.</p>
             <p className="mt-2 text-sm text-gray-500"><span className="text-red-600">*</span> Required fields</p>
           </div>
 
@@ -372,7 +411,7 @@ export default function TechnicianApplication({
               <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-purple-50 p-4">
                 <input type="checkbox" name="consent" className="mt-1 h-4 w-4 accent-purple-700" aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'consent-error' : undefined} />
                 <span className="text-sm leading-relaxed text-gray-800">
-                  I agree that Applicare may contact me about technician work and verify the details I&apos;ve given. <span className="text-red-600">*</span>
+                  I agree that Applicare may receive this application, contact me about technician work and verify the details I&apos;ve given. <span className="text-red-600">*</span>
                 </span>
               </label>
               <FieldError>{errors.consent && <span id="consent-error">{errors.consent}</span>}</FieldError>
@@ -380,13 +419,19 @@ export default function TechnicianApplication({
 
             <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm leading-relaxed text-blue-950">
               <p className="font-bold">Before you apply</p>
-              <p className="mt-1">Review your prepared WhatsApp message and press Send to submit your application. Then share clear photos of your ID and any certificates in the same conversation.</p>
+              <p className="mt-1">Your application details will be emailed to Applicare. WhatsApp also opens as a backup; use it to share clear photos of your ID and certificates.</p>
               <p className="mt-2">Questions? Call 0704 118 177 or 0716 029 811.</p>
             </div>
 
-            <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-6 py-4 font-bold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-200">
+            {submissionStatus && (
+              <p className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950" role="status" aria-live="polite">
+                {submissionStatus}
+              </p>
+            )}
+
+            <button type="submit" disabled={isSubmitting} className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-6 py-4 font-bold text-white shadow-md transition hover:bg-green-700 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-200 disabled:cursor-wait disabled:opacity-60">
               <MessageCircle size={20} aria-hidden="true" />
-              Prepare application in WhatsApp
+              {isSubmitting ? 'Emailing application...' : 'Email application and open WhatsApp backup'}
             </button>
           </form>
 
@@ -397,7 +442,7 @@ export default function TechnicianApplication({
                 <div>
                   <h3 className="text-lg font-bold text-green-950">Your application message is ready</h3>
                   <p className="mt-2 text-sm leading-relaxed text-green-900">
-                    WhatsApp should open with your message. Review it and press <strong>Send</strong> to send your application in WhatsApp. If it did not open, use the button below. Then send photos of your ID and certificates in the same conversation.
+                    Your application is emailed to Applicare. WhatsApp opens as a backup to share ID and certificate photos. If it did not open, use the button below.
                   </p>
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                     <button type="button" onClick={openWhatsApp} className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-5 py-3 font-bold text-white hover:bg-green-700">

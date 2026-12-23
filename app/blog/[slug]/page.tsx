@@ -22,27 +22,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   
   const description = post.metaDescription ?? post.excerpt
+  const title = post.metaTitle ?? post.title
+  const image = post.image.startsWith('http') ? post.image : `https://applicare.co.ke${post.image}`
+  const publishedTime = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : undefined
 
   return {
-    title: post.title,
+    title,
     description,
     keywords: post.keywords,
     alternates: {
       canonical: `https://applicare.co.ke/blog/${post.slug}`,
     },
     openGraph: {
-      title: post.title,
+      title,
       description,
       type: 'article',
-      publishedTime: post.date,
+      publishedTime,
       authors: [post.author],
-      images: [post.image],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
+      title,
       description,
-      images: [post.image],
+      images: [image],
     },
   }
 }
@@ -55,6 +58,49 @@ export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
   const post = getBlogPost(slug)
   const relatedPosts = post ? getRelatedPosts(post.category, post.id) : []
+  const isSolarArticle = post?.slug === 'solar-installation-in-kenya-2026'
+  const articleSchema = isSolarArticle && post
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.metaDescription ?? post.excerpt,
+        image: `https://applicare.co.ke${post.image}`,
+        author: { '@type': 'Organization', name: post.author },
+        publisher: { '@type': 'Organization', name: 'Applicare' },
+        dateModified: post.date,
+        articleSection: post.category,
+        inLanguage: 'en-KE',
+        mainEntityOfPage: `https://applicare.co.ke/blog/${post.slug}`,
+      }
+    : null
+  const breadcrumbSchema = isSolarArticle && post
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://applicare.co.ke/' },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://applicare.co.ke/blog' },
+          { '@type': 'ListItem', position: 3, name: post.title, item: `https://applicare.co.ke/blog/${post.slug}` },
+        ],
+      }
+    : null
 
-  return <BlogPostContent post={post || null} relatedPosts={relatedPosts} />
+  return (
+    <>
+      {articleSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }}
+        />
+      )}
+      {breadcrumbSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+        />
+      )}
+      <BlogPostContent post={post || null} relatedPosts={relatedPosts} />
+    </>
+  )
 }

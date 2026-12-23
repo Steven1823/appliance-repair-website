@@ -64,6 +64,15 @@ export default function ServiceDetailClient({ slug }: { slug: string }) {
               <div className="bg-white rounded-lg shadow-lg p-8 mb-8">
                 <h2 className="text-3xl font-bold text-gray-800 mb-4">About This Service</h2>
                 <p className="text-gray-600 leading-relaxed text-lg">{service.fullDescription}</p>
+                {service.slug === 'air-conditioner-repair' && (
+                  <p className="text-gray-600 leading-relaxed text-lg mt-4">
+                    Need a new unit instead?{' '}
+                    <Link href="/services/hvac-installation" className="text-orange-500 font-semibold hover:text-orange-600 underline">
+                      See our AC &amp; HVAC installation service and AC size calculator
+                    </Link>
+                    .
+                  </p>
+                )}
               </div>
 
               {/* What We Offer */}

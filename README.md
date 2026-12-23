@@ -39,7 +39,7 @@ pnpm install --frozen-lockfile
 
 ## 3. Configure Payments
 
-Website enquiries and applications are sent through WhatsApp: the site prepares a message, and the visitor reviews and sends it in WhatsApp. The website does not send email notifications or require an email provider or D1 database.
+Website enquiries and technician applications are sent through Resend to the configured inbox. Contact form visitors receive a confirmation email; technician applicants can also use WhatsApp to share ID and certificate photos. No database is required.
 
 For local development, set your own values in `.dev.vars` or `.env.local` and keep those files out of source control. For Cloudflare Pages, configure the following variables and secrets in the Pages project:
 
@@ -50,11 +50,14 @@ NEXT_PUBLIC_SITE_URL=https://applicare.co.ke
 SITE_URL=https://applicare.co.ke
 ALLOWED_ORIGINS=
 NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=Applicare <noreply@your-verified-domain.co.ke>
+RESEND_TO_EMAIL=information@applicare.co.ke
 ```
 
 Set `PAYSTACK_SECRET_KEY` as a Cloudflare Pages secret. Set `PAYSTACK_CALLBACK_URL`, `SITE_URL`, and `ALLOWED_ORIGINS` as Pages variables. Set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` as build variables because Next.js embeds these public metadata values at build time. Do not put secrets in build variables.
 
-The email address entered during booking is passed to Paystack because it is required to initialize checkout; the website does not send email notifications. Careers and equipment-hire links that open the visitor's email application (`mailto:`) remain direct client-side links.
+The email address entered during booking is passed to Paystack because it is required to initialize checkout. Careers and equipment-hire links that open the visitor's email application (`mailto:`) remain direct client-side links.
 
 Paystack still requires `PAYSTACK_SECRET_KEY`. If `PAYSTACK_CALLBACK_URL` is unset, the app uses the current site origin.
 
@@ -75,15 +78,19 @@ pnpm build
 pnpm start
 ```
 
-For the Cloudflare Pages Edge runtime and local D1 binding:
+For the Cloudflare Pages Edge runtime:
 
 ```bash
 pnpm preview
 ```
 
-This repository is configured for Cloudflare Pages with `@cloudflare/next-on-pages`. The Wrangler config declares `.vercel/output/static` as the Pages build output. ISR is disabled; the home, services, blog and known service detail pages are generated at build time.
+This repository is configured for Cloudflare Pages with `@cloudflare/next-on-pages`. Configure the Cloudflare Pages project with production branch `main`, build command `pnpm cf:build`, and output directory `.vercel/output/static`. Use the repository's installed adapter through pnpm rather than `npx @cloudflare/next-on-pages@1`; the latter causes Cloudflare to report npm as the detected package manager even though this project uses pnpm.
 
-The Cloudflare Pages build command is `npx @cloudflare/next-on-pages@1`; the build output directory is `.vercel/output/static`. `pnpm cf:build` runs the same adapter locally, `pnpm cf:deploy` deploys the generated output, and `pnpm preview` runs it locally. Node.js runtime routes are not supported by this adapter, so server routes explicitly use the Edge Runtime.
+The site does not use D1. Remove any `EMAIL_OUTBOX` D1 binding from the Cloudflare Pages project settings; the Wrangler config intentionally declares no D1 databases. ISR is disabled; the home, services, blog and known service detail pages are generated at build time.
+
+`pnpm cf:build` runs the Pages adapter, `pnpm cf:deploy` deploys the generated output, and `pnpm preview` runs it locally. Node.js runtime routes are not supported by this adapter, so server routes explicitly use the Edge Runtime.
+
+After pushing changes, confirm the Cloudflare deployment is building the latest commit on `main`. Retrying an older failed deployment rebuilds that old commit instead.
 
 The existing OpenNext dependency remains in `package.json`, but this Pages build uses `@cloudflare/next-on-pages`.
 
