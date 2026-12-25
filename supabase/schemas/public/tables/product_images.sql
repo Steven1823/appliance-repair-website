@@ -38,3 +38,10 @@ GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON
 REVOKE ALL ON TABLE "public"."product_images" FROM "service_role";
 
 GRANT MAINTAIN, REFERENCES, TRIGGER, TRUNCATE ON TABLE "public"."product_images" TO "service_role";
+
+CREATE POLICY "admin_manage_product_images" ON public.product_images
+  FOR ALL TO authenticated
+  USING (public.has_app_role('admin'))
+  WITH CHECK (public.has_app_role('admin'));
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"."product_images" TO "authenticated";

@@ -4,6 +4,24 @@ import { fileURLToPath } from "node:url"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://applicare.co.ke'
+const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+  : null
+const scriptSources = [
+  "'self'",
+  "'unsafe-inline'",
+  ...(process.env.NODE_ENV === 'development' ? ["'unsafe-eval'"] : []),
+  'https:',
+].join(' ')
+const connectSources = [
+  "'self'",
+  siteOrigin,
+  supabaseOrigin,
+  'https://api.paystack.co',
+  'https://vitals.vercel-insights.com',
+]
+  .filter(Boolean)
+  .join(' ')
 
 const securityHeaders = [
   {
@@ -33,11 +51,11 @@ const securityHeaders = [
       "base-uri 'self'",
       "object-src 'none'",
       "frame-ancestors 'self'",
-      `connect-src 'self' ${siteOrigin} https://api.paystack.co https://vitals.vercel-insights.com`,
+      `connect-src ${connectSources}`,
       "img-src 'self' data: blob: https:",
       "font-src 'self' data: https:",
       "style-src 'self' 'unsafe-inline' https:",
-      "script-src 'self' 'unsafe-inline' https:",
+      `script-src ${scriptSources}`,
       "form-action 'self'",
       'upgrade-insecure-requests',
     ].join('; '),
@@ -87,6 +105,19 @@ const nextConfig = {
           {
             key: 'Cache-Control',
             value: 'public, max-age=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/admin/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-store, max-age=0, must-revalidate',
+          },
+          {
+            key: 'Pragma',
+            value: 'no-cache',
           },
         ],
       },

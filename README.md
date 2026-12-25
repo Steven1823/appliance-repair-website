@@ -8,6 +8,7 @@ Applicare website built with Next.js.
 - React 19
 - TypeScript
 - Tailwind CSS
+- Supabase (spare-parts catalog)
 - Paystack API (deposits)
 - WhatsApp enquiry handoff
 
@@ -39,7 +40,7 @@ pnpm install --frozen-lockfile
 
 ## 3. Configure Payments
 
-Website enquiries and technician applications are sent through Resend to the configured inbox. Contact form visitors receive a confirmation email; technician applicants can also use WhatsApp to share ID and certificate photos. No database is required.
+Website enquiries and technician applications are sent through Resend to the configured inbox. Contact form visitors receive a confirmation email; technician applicants can also use WhatsApp to share ID and certificate photos. These enquiry flows do not require a database.
 
 For local development, set your own values in `.dev.vars` or `.env.local` and keep those files out of source control. For Cloudflare Pages, configure the following variables and secrets in the Pages project:
 
@@ -60,6 +61,16 @@ Set `PAYSTACK_SECRET_KEY` as a Cloudflare Pages secret. Set `PAYSTACK_CALLBACK_U
 The email address entered during booking is passed to Paystack because it is required to initialize checkout. Careers and equipment-hire links that open the visitor's email application (`mailto:`) remain direct client-side links.
 
 Paystack still requires `PAYSTACK_SECRET_KEY`. If `PAYSTACK_CALLBACK_URL` is unset, the app uses the current site origin.
+
+### Supabase spare-parts catalog
+
+The `/shop` catalog and product detail pages read published products and active categories from Supabase. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` for local development and as Cloudflare Pages build variables for deployment. These are public client settings; never use a Supabase secret/service-role key in browser code.
+
+The catalog uses the existing public-read row-level security policies. Administrators can sign in at `/admin` using a Supabase Auth account assigned the `admin` role. Products, categories, brands, content, and site settings have admin CRUD screens; order fulfillment, appointment status, and customer contact details are editable without hard-delete access. Payment and refund records are read-only, and payment status remains controlled by payment verification.
+
+The tracked migration `supabase/migrations/20261226010000_admin_module_access.sql` adds the admin-only policies and grants. Apply pending migrations with the Supabase CLI after reviewing the remote migration history; do not replay the schema baseline against an existing database.
+
+Shoppers can add catalog items to a browser-persisted cart, then sign in or create a Supabase Auth account at `/checkout`. Checkout currently collects delivery details and provides an order review only; it does not create orders or take payment until secure server-side order processing and a shop payment flow are configured. The existing Paystack service-deposit flow is unchanged.
 
 ## 4. Run the Project Locally
 

@@ -7,22 +7,7 @@ import Footer from '@/components/Footer'
 import { Calendar, Clock, ArrowLeft, User, Share2, Facebook, Twitter, Linkedin } from 'lucide-react'
 import Link from 'next/link'
 import { useBooking } from '@/components/BookingProvider'
-
-interface BlogPost {
-  id: number
-  slug: string
-  title: string
-  excerpt: string
-  metaDescription?: string
-  image: string
-  imageAlt?: string
-  category: string
-  author: string
-  date: string
-  dateLabel?: string
-  readTime: string
-  content: string
-}
+import type { BlogPost } from '@/lib/blog-data'
 
 interface BlogPostContentProps {
   post: BlogPost | null
@@ -108,8 +93,13 @@ export default function BlogPostContent({ post, relatedPosts }: BlogPostContentP
           {/* Article Content */}
           <div 
             className="prose prose-base sm:prose-lg max-w-none prose-headings:text-gray-800 prose-headings:font-bold prose-p:text-gray-600 prose-a:text-purple-600 prose-ul:text-gray-600 prose-li:marker:text-purple-600"
-            dangerouslySetInnerHTML={{ __html: post.content || '' }}
-          />
+          >
+            {post.htmlContent === false ? (
+              <p className="whitespace-pre-line">{post.content}</p>
+            ) : (
+              <div dangerouslySetInnerHTML={{ __html: post.content || '' }} />
+            )}
+          </div>
 
           {/* Share Section */}
           <div className="mt-12 pt-8 border-t border-gray-200">

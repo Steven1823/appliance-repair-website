@@ -1,6 +1,6 @@
 // Blog posts data - shared between pages
-interface BlogPost {
-  id: number
+export interface BlogPost {
+  id: number | string
   slug: string
   title: string
   excerpt: string
@@ -15,6 +15,7 @@ interface BlogPost {
   metaTitle?: string
   metaDescription?: string
   keywords?: string[]
+  htmlContent?: boolean
 }
 
 const newBlogPosts: BlogPost[] = [
@@ -1302,7 +1303,7 @@ export function getBlogPost(slug: string) {
   return blogPosts.find((p) => p.slug === slug)
 }
 
-export function getRelatedPosts(category: string, excludeId: number) {
+export function getRelatedPosts(category: string, excludeId: number | string) {
   return blogPosts
     .filter((p) => p.category === category && p.id !== excludeId)
     .slice(0, 2)

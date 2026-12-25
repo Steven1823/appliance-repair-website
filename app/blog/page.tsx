@@ -1,13 +1,14 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { Calendar, Clock, ArrowRight, Search, Tag } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import Script from 'next/script'
-import { blogPosts } from '@/lib/blog-data'
+import { blogPosts, type BlogPost } from '@/lib/blog-data'
+import { listPublishedBlogPosts } from '@/lib/supabase/blog'
 
 const categories = [
   'All',
@@ -18,13 +19,36 @@ const categories = [
   'Buying Guides',
   'Services',
   'Consultancy',
+  'Applicare Updates',
 ]
 
 export default function BlogPage() {
+  const [posts, setPosts] = useState<BlogPost[]>(blogPosts)
+  const [postsError, setPostsError] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
 
-  const filteredPosts = blogPosts.filter((post) => {
+  useEffect(() => {
+    let active = true
+
+    listPublishedBlogPosts()
+      .then((publishedPosts) => {
+        if (!active) return
+        const publishedSlugs = new Set(publishedPosts.map((post) => post.slug))
+        setPosts([...publishedPosts, ...blogPosts.filter((post) => !publishedSlugs.has(post.slug))])
+      })
+      .catch((error: unknown) => {
+        if (!active) return
+        console.error('Published Supabase posts could not be shown in the blog list', error)
+        setPostsError('New blog posts could not be loaded. Existing articles are still available.')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const filteredPosts = posts.filter((post) => {
     const matchesCategory = selectedCategory === 'All' || post.category === selectedCategory
     const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           post.excerpt.toLowerCase().includes(searchQuery.toLowerCase())
@@ -32,7 +56,7 @@ export default function BlogPage() {
   })
 
   // Show first 4 posts as featured
-  const featuredPosts = blogPosts.slice(0, 4)
+  const featuredPosts = posts.slice(0, 4)
   const blogCollectionJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -41,7 +65,7 @@ export default function BlogPage() {
     url: 'https://applicare.co.ke/blog',
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: blogPosts.slice(0, 12).map((post, index) => ({
+      itemListElement: posts.slice(0, 12).map((post, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         url: `https://applicare.co.ke/blog/${post.slug}`,
@@ -83,6 +107,12 @@ export default function BlogPage() {
           </div>
         </div>
       </section>
+
+      {postsError && (
+        <p role="alert" className="mx-auto max-w-7xl px-4 pt-5 text-sm text-amber-800">
+          {postsError}
+        </p>
+      )}
 
       {/* Featured Posts */}
       {selectedCategory === 'All' && searchQuery === '' && (

@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
 import { BookingProvider } from '@/components/BookingProvider'
+import { CartProvider } from '@/components/CartProvider'
 import StickyCTA from '@/components/StickyCTA'
 import './globals.css'
 
@@ -157,10 +158,12 @@ export default function RootLayout({
         />
       </head>
       <body className={`font-sans antialiased`}>
-        <BookingProvider>
-          {children}
-          <StickyCTA />
-        </BookingProvider>
+        <CartProvider>
+          <BookingProvider>
+            {children}
+            <StickyCTA />
+          </BookingProvider>
+        </CartProvider>
         <Analytics />
       </body>
     </html>

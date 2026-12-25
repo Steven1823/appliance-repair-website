@@ -1,8 +1,11 @@
 import { MetadataRoute } from 'next'
 import { services } from '@/lib/service-data'
-import { blogPosts } from '@/lib/blog-data'
+import { blogPosts, type BlogPost } from '@/lib/blog-data'
+import { listPublishedBlogPosts } from '@/lib/supabase/blog'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 3600
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://applicare.co.ke'
   
   // Static pages
@@ -29,6 +32,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/services`,
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/shop`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
       priority: 0.9,
     },
     {
@@ -96,7 +105,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }))
 
   // Blog pages
-  const blogPages = blogPosts.map((post) => ({
+  let managedBlogPosts: BlogPost[] = []
+  try {
+    managedBlogPosts = await listPublishedBlogPosts()
+  } catch (error) {
+    console.error('Managed blog posts could not be added to the sitemap', error)
+  }
+  const managedSlugs = new Set(managedBlogPosts.map((post) => post.slug))
+  const allBlogPosts = [...managedBlogPosts, ...blogPosts.filter((post) => !managedSlugs.has(post.slug))]
+  const blogPages = allBlogPosts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
     lastModified: new Date(post.date),
     changeFrequency: 'monthly' as const,

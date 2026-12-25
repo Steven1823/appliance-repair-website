@@ -5,6 +5,8 @@ CREATE TABLE "public"."blog_posts" (
   "slug"            text                     NOT NULL,
   "excerpt"         text,
   "content"         text                     NOT NULL DEFAULT ''::text,
+  "featured_image_url" text,
+  "featured_image_alt" text,
   "seo_title"       text,
   "seo_description" text,
   "status"          text                     NOT NULL DEFAULT 'draft'::text,

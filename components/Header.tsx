@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Phone, Menu, X, ChevronDown } from 'lucide-react'
+import { Phone, Menu, X, ChevronDown, ShoppingCart } from 'lucide-react'
 import { useBooking } from './BookingProvider'
+import { useCart } from './CartProvider'
 import Image from 'next/image'
 
 // Social media icons as SVG components
@@ -41,6 +42,7 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false)
   const { openBooking } = useBooking()
+  const { itemCount } = useCart()
   const [isScrolled, setIsScrolled] = useState(false)
 
   useEffect(() => {
@@ -151,6 +153,9 @@ export default function Header() {
                   </Link>
                 </div>
               </div>
+              <Link href="/shop" className="px-3 py-6 text-sm text-gray-700 hover:text-purple-600 font-medium transition-colors duration-300 whitespace-nowrap">
+                Shop
+              </Link>
               <Link href="/about" className="flex items-center gap-1 px-3 py-6 text-sm text-gray-700 hover:text-purple-600 font-medium transition-colors duration-300 relative group whitespace-nowrap">
                 About
               </Link>
@@ -179,6 +184,19 @@ export default function Header() {
 
             {/* Book Service Button */}
             <div className="hidden xl:flex items-center shrink-0 pl-3">
+              <Link
+                href="/cart"
+                aria-label={`Shopping cart, ${itemCount} items`}
+                className="mr-3 inline-flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-purple-700"
+              >
+                <ShoppingCart size={18} />
+                Cart
+                {itemCount > 0 && (
+                  <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs text-white">
+                    {itemCount}
+                  </span>
+                )}
+              </Link>
               <button 
                 onClick={openBooking}
                 className="bg-orange-500 text-white px-5 py-3 font-bold whitespace-nowrap hover:bg-orange-600 transition-all duration-300 hover:shadow-lg"
@@ -272,6 +290,11 @@ export default function Header() {
             </div>
           </div>
           
+          <Link href="/shop" className="hover:text-purple-600 font-semibold transition-colors duration-300 hover:translate-x-2 transform" onClick={() => setIsOpen(false)}>Shop / Spare Parts</Link>
+          <Link href="/cart" className="flex items-center gap-2 hover:text-purple-600 font-semibold transition-colors duration-300 hover:translate-x-2 transform" onClick={() => setIsOpen(false)}>
+            <ShoppingCart size={18} />
+            Cart{itemCount > 0 ? ` (${itemCount})` : ''}
+          </Link>
           <Link href="/about" className="hover:text-purple-600 font-semibold transition-colors duration-300 hover:translate-x-2 transform" onClick={() => setIsOpen(false)}>About</Link>
           <Link href="/careers#technician-application" className="hover:text-purple-600 font-semibold transition-colors duration-300 hover:translate-x-2 transform" onClick={() => setIsOpen(false)}>For Technicians</Link>
           <Link href="/projects" className="hover:text-purple-600 font-semibold transition-colors duration-300 hover:translate-x-2 transform" onClick={() => setIsOpen(false)}>Projects</Link>

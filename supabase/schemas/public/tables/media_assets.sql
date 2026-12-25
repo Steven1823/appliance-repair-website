@@ -16,6 +16,11 @@ CREATE TABLE "public"."media_assets" (
 ALTER TABLE "public"."media_assets"
   ENABLE ROW LEVEL SECURITY;
 
+CREATE POLICY "admin_manage_media_assets" ON public.media_assets
+  FOR ALL TO authenticated
+  USING (public.has_app_role('admin'))
+  WITH CHECK (public.has_app_role('admin'));
+
 REVOKE ALL ON TABLE "public"."media_assets" FROM "postgres";
 
 GRANT DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE "public"."media_assets" TO "postgres";
@@ -25,3 +30,5 @@ REVOKE ALL ON TABLE "public"."media_assets" FROM "service_role";
 GRANT MAINTAIN, REFERENCES, TRIGGER, TRUNCATE ON TABLE "public"."media_assets" TO "service_role";
 
 REVOKE ALL ON TABLE "public"."media_assets" FROM "anon", "authenticated";
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"."media_assets" TO "authenticated";

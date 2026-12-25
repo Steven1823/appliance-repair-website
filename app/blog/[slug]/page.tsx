@@ -1,6 +1,20 @@
 import { getBlogPost, getRelatedPosts, getAllBlogSlugs } from '@/lib/blog-data'
 import BlogPostContent from '@/components/BlogPostContent'
 import { Metadata } from 'next'
+import { getPublishedBlogPostBySlug } from '@/lib/supabase/blog'
+
+export const dynamicParams = true
+
+async function loadBlogPost(slug: string) {
+  try {
+    const managedPost = await getPublishedBlogPostBySlug(slug)
+    if (managedPost) return managedPost
+  } catch (error) {
+    console.error('Managed blog post lookup failed; checking static articles', error)
+  }
+
+  return getBlogPost(slug) ?? null
+}
 
 // Generate static params for all blog posts at build time
 export function generateStaticParams() {
@@ -11,7 +25,7 @@ export function generateStaticParams() {
 // Generate metadata for each blog post
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = await loadBlogPost(slug)
   
   if (!post) {
     return {
@@ -22,7 +36,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = post.metaDescription ?? post.excerpt
   const title = post.metaTitle ?? post.title
   const image = post.image.startsWith('http') ? post.image : `https://applicare.co.ke${post.image}`
-  const publishedTime = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : undefined
+  const publishedTime =
+    post.htmlContent === false || /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? post.date : undefined
 
   return {
     title,
@@ -54,8 +69,8 @@ interface PageProps {
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params
-  const post = getBlogPost(slug)
-  const relatedPosts = post ? getRelatedPosts(post.category, post.id) : []
+  const post = await loadBlogPost(slug)
+  const relatedPosts = post && post.htmlContent !== false ? getRelatedPosts(post.category, post.id) : []
   const isSolarArticle = post?.slug === 'solar-installation-in-kenya-2026'
   const articleSchema = isSolarArticle && post
     ? {
