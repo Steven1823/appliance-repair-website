@@ -81,7 +81,6 @@ export default function BookServiceModal({ isOpen, onClose }: BookServiceModalPr
 
       const payload = await response.json() as {
         message?: string
-        emailNotificationWarning?: string
         authorizationUrl?: string
       }
 
@@ -93,11 +92,7 @@ export default function BookServiceModal({ isOpen, onClose }: BookServiceModalPr
         throw new Error('Paystack authorization link was not returned')
       }
 
-      const baseMessage = payload.message || 'Redirecting you to Paystack to complete payment.'
-      const warningMessage = payload.emailNotificationWarning
-        ? ` Booking submitted, but email notification had an issue: ${payload.emailNotificationWarning}`
-        : ''
-      setPaymentMessage(`${baseMessage}${warningMessage}`)
+      setPaymentMessage(payload.message || 'Redirecting you to Paystack to complete payment.')
       setIsSubmitting(false)
       setSubmitSuccess(true)
 
@@ -317,7 +312,7 @@ export default function BookServiceModal({ isOpen, onClose }: BookServiceModalPr
             )}
 
             <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address for Paystack *</label>
               <input
                 type="email"
                 name="email"
@@ -327,6 +322,7 @@ export default function BookServiceModal({ isOpen, onClose }: BookServiceModalPr
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
                 placeholder="john@example.com"
               />
+              <p className="mt-1 text-xs text-gray-500">Used by Paystack to process your payment. Applicare does not send email notifications from this website.</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

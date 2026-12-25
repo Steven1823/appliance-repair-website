@@ -1,12 +1,11 @@
 'use client'
 
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { Phone, Mail, MapPin, Clock, Send } from 'lucide-react'
 
 export default function ContactPage() {
-  const submissionIdRef = useRef<string | null>(null)
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,20 +13,19 @@ export default function ContactPage() {
     subject: '',
     message: '',
   })
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [submissionError, setSubmissionError] = useState('')
   const [whatsAppUrl, setWhatsAppUrl] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    submissionIdRef.current = null
     setFormData({ ...formData, [e.target.name]: e.target.value })
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSubmitted(false)
-    setSubmissionError('')
+    setSubmitError('')
     setIsSubmitting(true)
 
     const message = `New Contact Form Submission:
@@ -38,30 +36,28 @@ Subject: ${formData.subject}
 Message: ${formData.message}`
     const url = `https://wa.me/254704118177?${new URLSearchParams({ text: message }).toString()}`
     setWhatsAppUrl(url)
-    window.open(url, '_blank', 'noopener,noreferrer')
-    const submissionId = submissionIdRef.current ?? crypto.randomUUID()
-    submissionIdRef.current = submissionId
 
     try {
       const response = await fetch('/api/contact-enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, submissionId }),
+        body: JSON.stringify(formData),
       })
-      const result = await response.json() as { message?: string }
+      const payload = await response.json() as { message?: string }
+
       if (!response.ok) {
-        throw new Error(result.message || 'The email notification could not be sent.')
+        throw new Error(payload.message || 'Email could not be sent.')
       }
 
       setSubmitted(true)
       setFormData({ name: '', email: '', phone: '', subject: '', message: '' })
     } catch (error) {
-      setSubmissionError(
-        error instanceof Error ? error.message : 'Email could not be sent. Please use WhatsApp instead.',
-      )
+      setSubmitError(error instanceof Error ? error.message : 'Email could not be sent.')
     } finally {
       setIsSubmitting(false)
     }
+
+    window.open(url, '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -163,7 +159,7 @@ Message: ${formData.message}`
               
               {submitted && (
                 <div className="mb-6 p-4 bg-green-100 text-green-700 rounded-lg animate-fadeInUp">
-                  Your enquiry email was delivered to Applicare. Please press Send in WhatsApp to share it there too.
+                  Your enquiry was sent by email. WhatsApp also opened so you can contact us directly.
                   {whatsAppUrl && (
                     <a className="mt-3 block font-semibold underline" href={whatsAppUrl} target="_blank" rel="noopener noreferrer">
                       Reopen WhatsApp enquiry
@@ -171,17 +167,11 @@ Message: ${formData.message}`
                   )}
                 </div>
               )}
-              {submissionError && (
-                <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
-                  <p>{submissionError}</p>
-                  {whatsAppUrl && (
-                    <a className="mt-3 inline-block font-semibold underline" href={whatsAppUrl} target="_blank" rel="noopener noreferrer">
-                      Send your enquiry in WhatsApp
-                    </a>
-                  )}
+              {submitError && (
+                <div className="mb-6 p-4 bg-red-100 text-red-700 rounded-lg" role="alert">
+                  {submitError}
                 </div>
               )}
-
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
@@ -260,7 +250,7 @@ Message: ${formData.message}`
                   className="w-full bg-orange-500 text-white py-3 px-6 font-bold rounded-md hover:bg-orange-600 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-lg"
                 >
                   <Send size={20} />
-                  {isSubmitting ? 'Sending...' : 'Send Message'}
+                  {isSubmitting ? 'Sending...' : 'Send Enquiry'}
                 </button>
               </form>
             </div>

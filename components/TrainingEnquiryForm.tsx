@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { MessageCircle } from 'lucide-react'
 
 const inputClass =
@@ -11,13 +11,11 @@ type Props = {
 }
 
 export default function TrainingEnquiryForm({ programs }: Props) {
-  const submissionIdRef = useRef<string | null>(null)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
   const [whatsAppUrl, setWhatsAppUrl] = useState('')
-  const [isSending, setIsSending] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     const fullName = String(formData.get('fullName') ?? '').trim()
@@ -49,9 +47,6 @@ export default function TrainingEnquiryForm({ programs }: Props) {
 
     setError('')
     setStatus('')
-    setIsSending(true)
-    const submissionId = submissionIdRef.current ?? crypto.randomUUID()
-    submissionIdRef.current = submissionId
     const enquiry = [
       '*APPLICARE TRAINING ENQUIRY*',
       '',
@@ -64,25 +59,7 @@ export default function TrainingEnquiryForm({ programs }: Props) {
     const url = `https://wa.me/254704118177?${new URLSearchParams({ text: enquiry }).toString()}`
     setWhatsAppUrl(url)
     window.open(url, '_blank', 'noopener,noreferrer')
-
-    try {
-      const response = await fetch('/api/training-enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ submissionId, fullName, phone, email, program, message }),
-      })
-      const result = await response.json() as { message?: string }
-      if (!response.ok) {
-        throw new Error(result.message || 'The email notification could not be sent.')
-      }
-      setStatus(`${result.message} Please press Send in WhatsApp to complete your enquiry.`)
-    } catch (submitError) {
-      setStatus(
-        `${submitError instanceof Error ? submitError.message : 'Email could not be sent.'} Please send your prepared WhatsApp enquiry.`,
-      )
-    } finally {
-      setIsSending(false)
-    }
+    setStatus('WhatsApp opened with your enquiry. Review it and press Send to contact Applicare.')
   }
 
   return (
@@ -96,7 +73,7 @@ export default function TrainingEnquiryForm({ programs }: Props) {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} onChange={() => { submissionIdRef.current = null }} className="space-y-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="training-full-name" className="font-semibold text-gray-800">Your name <span className="text-red-600">*</span></label>
@@ -136,12 +113,12 @@ export default function TrainingEnquiryForm({ programs }: Props) {
             </div>
           )}
 
-          <button type="submit" disabled={isSending} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-3 font-bold text-white transition hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200 disabled:cursor-wait disabled:opacity-70">
+          <button type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-3 font-bold text-white transition hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
             <MessageCircle size={20} aria-hidden="true" />
-            {isSending ? 'Preparing your enquiry…' : 'Send training enquiry'}
+            Send training enquiry in WhatsApp
           </button>
           <p className="text-center text-xs leading-relaxed text-gray-500">
-            We&apos;ll try to email your enquiry to Applicare and prepare it in WhatsApp. Press Send in WhatsApp to share it there too.
+            WhatsApp opens with your enquiry ready. Review it and press Send to submit it to Applicare.
           </p>
         </form>
       </div>

@@ -9,8 +9,10 @@ interface BlogPost {
   category: string
   author: string
   date: string
+  dateLabel?: string
   readTime: string
   content: string
+  metaTitle?: string
   metaDescription?: string
   keywords?: string[]
 }
@@ -274,6 +276,245 @@ const newBlogPosts: BlogPost[] = [
 
       <h2>Book an appliance maintenance assessment</h2>
       <p>Applicare provides repair and maintenance services for homes and businesses in Nairobi, Nakuru, Eldoret and nearby areas. Ask about an inspection for the appliances you rely on most. <a href="/services/maintenance">Explore appliance maintenance</a> or call/WhatsApp 0704 118 177.</p>
+    `,
+  },
+  {
+    id: 12,
+    slug: 'solar-installation-in-kenya-2026',
+    title: 'Solar Installation in Kenya (2026): Costs, System Sizes and How to Choose a Licensed Installer',
+    metaTitle: 'Solar Installation in Kenya 2026: Costs & System Sizes | Applicare',
+    excerpt: 'A practical guide to solar system costs in Kenya in 2026, system sizing, battery options and choosing an EPRA-licensed installer.',
+    metaDescription: 'Discover solar installation costs in Kenya in 2026, system sizes, battery options and how to choose an EPRA-licensed solar installer.',
+    keywords: ['solar installation Kenya 2026', 'solar system cost Kenya', 'EPRA-licensed solar installer', 'solar system sizing Kenya'],
+    image: '/bifacial-solar-modules-explained.jpg',
+    imageAlt: 'Bifacial solar modules illuminated by sunlight',
+    category: 'Solar Energy',
+    author: 'Applicare Team',
+    date: '2026-12',
+    dateLabel: 'December 2026',
+    readTime: '9 min read',
+    content: `
+      <p class="lead">Blackouts that spoil food, bills that keep climbing, and a roof that gets hours of free sunshine every day. It is easy to see why so many Kenyan homes, shops, schools and farms are asking the same question: is solar worth it, and how do I install it properly?</p>
+      <p>This guide gives you straight answers. You will learn how much a <a href="/services/solar">solar system in Kenya in 2026</a> costs, what size you actually need, the difference between grid-tied, hybrid and off-grid systems, how to spot a bad installer, and what to ask before you pay anyone.</p>
+
+      <nav aria-label="Table of contents" class="not-prose my-8 rounded-xl border border-blue-100 bg-blue-50 p-5 sm:p-7">
+        <h2 class="mb-4 text-xl font-bold text-gray-800">In this article</h2>
+        <ul class="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+          <li><a href="#quick-answer">The quick answer</a></li>
+          <li><a href="#is-solar-worth-it">Is solar worth it in Kenya?</a></li>
+          <li><a href="#types-of-solar-systems">Types of solar systems</a></li>
+          <li><a href="#size-a-solar-system">How to size a solar system</a></li>
+          <li><a href="#typical-appliance-loads">Typical appliance loads</a></li>
+          <li><a href="#solar-cost-kenya-2026">How much does solar cost?</a></li>
+          <li><a href="#solar-payback">How long until it pays back?</a></li>
+          <li><a href="#solar-system-components">What is in a solar system?</a></li>
+          <li><a href="#choose-solar-installer">How to choose a solar installer</a></li>
+          <li><a href="#installation-process">What happens during installation</a></li>
+          <li><a href="#solar-maintenance">Maintenance</a></li>
+          <li><a href="#solar-mistakes">Common solar mistakes to avoid</a></li>
+          <li><a href="#solar-faqs">Frequently asked questions</a></li>
+          <li><a href="#solar-quote">Get a solar quote from Applicare</a></li>
+        </ul>
+      </nav>
+
+      <h2 id="quick-answer">The quick answer</h2>
+      <aside class="not-prose my-6 rounded-xl border-l-4 border-orange-500 bg-orange-50 p-5 text-gray-700">
+        <ul class="m-0 space-y-3 pl-5">
+          <li><strong>Cost:</strong> a small backup system starts around KSh 120,000. A 3 kW hybrid home system and a 5 kW hybrid with lithium battery cost several hundred thousand shillings each. Larger business systems run into the millions. Exact prices depend on your site survey (see the cost table below).</li>
+          <li><strong>Size:</strong> most Kenyan homes need between 1 kW and 5 kW, depending on how much electricity they use.</li>
+          <li><strong>Time:</strong> a typical home installation takes one to three days on site.</li>
+          <li><strong>Licence:</strong> solar PV work in Kenya must be done by technicians and contractors licensed by EPRA, the energy regulator. Always ask to see the licence numbers.</li>
+          <li><strong>Best first step:</strong> send your KPLC bill to an installer and ask for a site survey and a <a href="/services/solar">written, itemised quote</a>.</li>
+        </ul>
+      </aside>
+
+      <h2 id="is-solar-worth-it">Is solar worth it in Kenya?</h2>
+      <p>For most homes and businesses, yes, but only if the system is sized and installed properly. Kenya gets strong sunshine through most of the year, so well-installed panels produce reliably. Solar pays off in three ways:</p>
+      <ol>
+        <li><strong>Lower KPLC bills.</strong> Every unit your panels produce is a unit you don&apos;t buy.</li>
+        <li><strong>Backup during outages.</strong> A hybrid system with batteries keeps your fridge, lights, Wi-Fi and TV running when the grid goes down.</li>
+        <li><strong>Protection from rising costs.</strong> Once installed, your sunshine is free for the life of the panels.</li>
+      </ol>
+      <p>Solar is not a good idea when it is badly designed. An undersized system disappoints you. An oversized one wastes your money. A poorly wired one is a fire risk. That is why the installer matters as much as the equipment.</p>
+
+      <h2 id="types-of-solar-systems">Types of solar systems: which one do you need?</h2>
+      <div class="not-prose my-6 overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+          <thead class="bg-blue-50 text-gray-800">
+            <tr><th scope="col" class="px-4 py-3 font-semibold">System type</th><th scope="col" class="px-4 py-3 font-semibold">How it works</th><th scope="col" class="px-4 py-3 font-semibold">Works during a blackout?</th><th scope="col" class="px-4 py-3 font-semibold">Best for</th></tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 text-gray-600">
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Grid-tied (no battery)</th><td class="px-4 py-3">Panels feed your home and reduce what you buy from KPLC</td><td class="px-4 py-3">No. It switches off during an outage for safety</td><td class="px-4 py-3">Homes and businesses that mainly want lower bills and have few outages</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Hybrid (with battery)</th><td class="px-4 py-3">Panels, battery and grid work together</td><td class="px-4 py-3">Yes, for the loads you choose</td><td class="px-4 py-3">Most homes and shops in Kenya</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Off-grid</th><td class="px-4 py-3">Fully independent of KPLC, with batteries (and sometimes a generator)</td><td class="px-4 py-3">Yes</td><td class="px-4 py-3">Farms, rural homes and places with no reliable grid</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="not-prose my-6 rounded-xl border-l-4 border-orange-500 bg-orange-50 p-5 text-gray-700"><strong>Tip:</strong> many people are surprised that a plain grid-tied system goes dark in a blackout. If backup power matters to you, ask for a hybrid system.</aside>
+
+      <h2 id="size-a-solar-system">How to size a solar system (a simple method)</h2>
+      <p>Getting the size right is the single most important decision. Here is the method installers use, simplified.</p>
+      <p><strong>Step 1: Find your daily energy use.</strong> Look at your KPLC bill for the units (kWh) used in a month, then divide by 30.</p>
+      <p><strong>Step 2: Decide how much to cover.</strong> Do you want to cover 50%, 80% or 100% of your usage? Many homes choose around 80%.</p>
+      <p><strong>Step 3: Divide by your real daily solar output.</strong> A rough rule: each kW of panels produces about 3.5 to 4 kWh a day in much of Kenya, after real-world losses from heat, dust, cables and the inverter.</p>
+      <h3>Worked example</h3>
+      <p>A household uses 400 kWh a month.</p>
+      <ul>
+        <li>Daily use: 400 ÷ 30 ≈ 13 kWh</li>
+        <li>To cover all of it: 13 ÷ 3.75 ≈ 3.5 kW of panels, so a 3.5 to 4 kW system</li>
+        <li>To cover about 80%: roughly 2.8 to 3 kW</li>
+      </ul>
+      <p>Batteries are a separate decision. They depend on how many hours of backup you want and which appliances must stay on.</p>
+
+      <h2 id="typical-appliance-loads">Typical appliance loads</h2>
+      <p>These are typical figures. Check the label on your own appliances.</p>
+      <div class="not-prose my-6 overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full min-w-[560px] border-collapse text-left text-sm">
+          <thead class="bg-blue-50 text-gray-800"><tr><th scope="col" class="px-4 py-3 font-semibold">Appliance</th><th scope="col" class="px-4 py-3 font-semibold">Typical power while running</th></tr></thead>
+          <tbody class="divide-y divide-gray-200 text-gray-600">
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">LED bulb</th><td class="px-4 py-3">5–15 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Wi-Fi router</th><td class="px-4 py-3">10–20 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">TV</th><td class="px-4 py-3">50–150 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Fridge or freezer</th><td class="px-4 py-3">100–250 W (it cycles on and off)</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Laptop</th><td class="px-4 py-3">40–80 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Washing machine</th><td class="px-4 py-3">400–800 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Water pump</th><td class="px-4 py-3">500–1,000 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Microwave</th><td class="px-4 py-3">1,000–1,500 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Iron</th><td class="px-4 py-3">1,000–1,200 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Electric kettle</th><td class="px-4 py-3">1,500–2,000 W</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Electric cooker or water heater</th><td class="px-4 py-3">2,000 W and above</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Heavy heating loads such as electric cookers and water heaters drain batteries quickly. A better answer is usually a solar water heater for hot water and gas for cooking.</p>
+
+      <h2 id="solar-cost-kenya-2026">How much does solar cost in Kenya (2026)?</h2>
+      <p>Prices vary between installers because of equipment quality, battery size, roof type and distance from your main board. The figures below are indicative starting points from published 2026 installer price guides, and your own quote may be higher or lower.</p>
+      <div class="not-prose my-6 overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full min-w-[720px] border-collapse text-left text-sm">
+          <thead class="bg-blue-50 text-gray-800"><tr><th scope="col" class="px-4 py-3 font-semibold">System</th><th scope="col" class="px-4 py-3 font-semibold">Typical fully installed price (from)</th><th scope="col" class="px-4 py-3 font-semibold">What it usually runs</th></tr></thead>
+          <tbody class="divide-y divide-gray-200 text-gray-600">
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">1 kW backup</th><td class="px-4 py-3">about KSh 120,000</td><td class="px-4 py-3">Lights, TV, router, phone charging</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">3 kW hybrid with battery</th><td class="px-4 py-3">about KSh 350,000</td><td class="px-4 py-3">Lights, TV, fridge, small appliances</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">5 kW hybrid with lithium battery</th><td class="px-4 py-3">about KSh 650,000</td><td class="px-4 py-3">Fridge, pump, TV, light cooking, larger homes</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">10 kW hybrid</th><td class="px-4 py-3">about KSh 1,200,000</td><td class="px-4 py-3">Large homes, shops, small businesses</td></tr>
+            <tr><th scope="row" class="px-4 py-3 font-medium text-gray-800">Grid-tied without battery</th><td class="px-4 py-3">roughly KSh 80,000–100,000 per kW</td><td class="px-4 py-3">Lowering bills when the grid is stable</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What changes the price</h3>
+      <ul>
+        <li><strong>Battery type and size.</strong> The battery is often the largest single cost. Lithium (LiFePO4) costs more upfront but usually lasts far longer than lead-acid.</li>
+        <li><strong>Inverter quality.</strong> A good hybrid inverter protects your appliances and handles surges.</li>
+        <li><strong>Panel quality.</strong> Well-known manufacturers&apos; panels come with proper performance warranties, usually around 25 years.</li>
+        <li><strong>Roof and cabling.</strong> Tiled, iron-sheet and flat roofs need different mounting, and long cable runs add cost.</li>
+        <li><strong>Protection and earthing.</strong> Surge protection, breakers and proper earthing are not optional extras.</li>
+      </ul>
+
+      <h2 id="solar-payback">How long until it pays back?</h2>
+      <p>Simple formula: system cost ÷ yearly savings.</p>
+      <p>Illustration only: a home with a KSh 10,000 monthly bill whose system covers 80% saves about KSh 8,000 a month, or KSh 96,000 a year. At that rate, a grid-tied system costing about KSh 270,000 pays back in under three years, and a hybrid system costing about KSh 350,000 in a little over three and a half years. Real results vary with your daytime usage, electricity prices and battery replacement costs, so ask your installer to show the calculation using your bill.</p>
+
+      <h2 id="solar-system-components">What is in a solar system?</h2>
+      <ol>
+        <li>Solar panels turn sunlight into DC electricity.</li>
+        <li>Inverter converts DC to the AC your appliances use. A hybrid inverter also manages the battery and the grid.</li>
+        <li>Battery stores energy for the evening and for blackouts.</li>
+        <li>Mounting structure and cabling hold the panels securely and carry the current safely.</li>
+        <li>Protection: breakers, DC isolators, surge protection and earthing keep the system safe.</li>
+      </ol>
+      <p>Brands you will commonly find on the Kenyan market include Victron, Deye, Growatt, Jinko and others. A good installer will explain why they chose a specific model for your needs, not just quote a price.</p>
+
+      <h2 id="choose-solar-installer">How to choose a solar installer in Kenya</h2>
+      <p>This is where most people go wrong. Ask every installer these questions.</p>
+      <h3>Licensing and people</h3>
+      <ul>
+        <li>Can I see your EPRA licence numbers, for both the company and the technicians who will do the work?</li>
+        <li>Who will be on site, and what is their experience?</li>
+      </ul>
+      <h3>The quotation</h3>
+      <ul>
+        <li>Is the quote itemised, with panel brand and wattage, inverter model, battery type and capacity, cabling, protection and labour?</li>
+        <li>Does it include a site survey before the final price?</li>
+        <li>What is not included (for example, roof repairs, upgrades to your electrical board, or KPLC approvals)?</li>
+      </ul>
+      <h3>Warranties and aftercare</h3>
+      <ul>
+        <li>What is the warranty on panels, inverter, battery and workmanship, in writing?</li>
+        <li>Who do I call if something fails, and how fast do you respond?</li>
+        <li>Do you offer maintenance plans?</li>
+      </ul>
+      <h3>Proof</h3>
+      <ul><li>Can I see photos or visit past installations and speak to a past customer?</li></ul>
+      <h3>Red flags</h3>
+      <ul>
+        <li>No licence numbers, or a refusal to show them.</li>
+        <li>A price far lower than every other quote.</li>
+        <li>A quote that only says &quot;3kW solar system&quot; with no brands or details.</li>
+        <li>Pressure to pay everything in cash with no receipt.</li>
+        <li>No site visit before quoting.</li>
+        <li>Promises like &quot;your KPLC bill will be zero&quot; without looking at your usage.</li>
+      </ul>
+
+      <h2 id="installation-process">What happens during installation</h2>
+      <ol>
+        <li><strong>Enquiry and bill review.</strong> You share your bill or appliance list.</li>
+        <li><strong>Site survey.</strong> A technician checks your roof, shading, wiring and loads.</li>
+        <li><strong>Written quotation.</strong> You review equipment, warranties and timelines.</li>
+        <li><strong>Installation.</strong> Panels are mounted, cables run, and the inverter and battery are connected. A typical home takes one to three days.</li>
+        <li><strong>Testing and commissioning.</strong> The system is tested, labelled and checked for safety.</li>
+        <li><strong>Handover.</strong> You are shown how to read the system, what each switch does and what to do if it trips.</li>
+        <li><strong>Grid connection, where relevant.</strong> If you want to connect to or export power to the grid, KPLC and regulatory approval is required. Your installer should guide you through it.</li>
+      </ol>
+
+      <h2 id="solar-maintenance">Maintenance: keeping your system performing</h2>
+      <ul>
+        <li>Clean panels when they get dusty. Dirt cuts output, especially near dusty roads or construction sites.</li>
+        <li>Check for shading. A new tree or building can quietly reduce output.</li>
+        <li>Inspect connections and protection devices at least once a year.</li>
+        <li>Watch your battery. Follow the maker&apos;s guidance on depth of discharge and temperature.</li>
+        <li>Check monitoring regularly if your inverter has an app, so you notice a drop in output early.</li>
+      </ul>
+
+      <h2 id="solar-mistakes">Common solar mistakes to avoid</h2>
+      <ol>
+        <li>Choosing on price alone. The cheapest quote often leaves out protection, earthing or quality parts.</li>
+        <li>Guessing the size. Size from your bill and loads, not from a neighbour&apos;s system.</li>
+        <li>Running heavy heating appliances such as kettles and electric cookers on batteries.</li>
+        <li>Hiring an unlicensed fundi to save money, then paying twice to fix the work.</li>
+        <li>Ignoring shading when choosing where to place panels.</li>
+        <li>Skipping surge protection, which puts your fridge and electronics at risk.</li>
+        <li>Mixing old and new batteries, which shortens the life of both.</li>
+      </ol>
+
+      <h2 id="solar-faqs">Frequently asked questions</h2>
+      <h3>How much is a 5 kW solar system in Kenya?</h3>
+      <p>A complete 5 kW hybrid system with a lithium battery typically starts from around KSh 650,000 fully installed, according to published 2026 price guides. Your exact price depends on the site survey, the battery size and the brands chosen.</p>
+      <h3>Can solar run my fridge during a blackout?</h3>
+      <p>Yes, if you have a hybrid system with a battery sized for it. A grid-tied system without a battery will switch off during a blackout.</p>
+      <h3>Do solar panels work on cloudy days?</h3>
+      <p>Yes, but they produce less. A good design allows for cloudy spells.</p>
+      <h3>How long do solar panels last?</h3>
+      <p>Quality panels often carry performance warranties of about 25 years. Inverters and batteries have shorter lifespans, so check each warranty.</p>
+      <h3>Can I add batteries later?</h3>
+      <p>Often yes, if the inverter is hybrid-ready. Ask your installer to design for future expansion.</p>
+      <h3>Do I need an EPRA-licensed installer?</h3>
+      <p>Yes. Solar PV installation in Kenya must be done by EPRA-licensed technicians and contractors. The licence classes and rules are updated from time to time, so always ask to see current licence numbers.</p>
+      <h3>How long does installation take?</h3>
+      <p>Most home systems take one to three days. Larger commercial systems take longer.</p>
+      <h3>Is solar worth it for a small business?</h3>
+      <p>Often yes, especially for shops, salons, cold rooms and offices that use power during the day. Your installer should work out the payback using your actual bills.</p>
+
+      <h2 id="solar-quote">Get a solar quote from Applicare</h2>
+      <p>Applicare designs and installs solar systems for homes, businesses and farms, and we also repair and maintain systems that others installed badly.</p>
+      <p>Not sure what size you need? Send us your KPLC bill and location on <a href="https://wa.me/254704118177">WhatsApp</a>, and we will tell you the size to expect. Use our free solar calculator for a quick estimate, then request a site survey and a written quote.</p>
+      <ul>
+        <li>WhatsApp: <a href="https://wa.me/254704118177">0704 118 177</a></li>
+        <li>Call: <a href="tel:+254704118177">0704 118 177</a> / <a href="tel:+254716029811">0716 029 811</a></li>
+        <li>Request a quote: <a href="/services/solar">Solar installation services</a></li>
+      </ul>
+      <p>Want to build a career in solar? See our <a href="/training">technician training</a>.</p>
     `,
   },
 ]

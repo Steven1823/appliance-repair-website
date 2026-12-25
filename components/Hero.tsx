@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Phone, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useBooking } from './BookingProvider'
@@ -31,11 +31,8 @@ const heroSlides = [
 export default function Hero() {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [isAnimating, setIsAnimating] = useState(false)
-  const [isRequestSubmitting, setIsRequestSubmitting] = useState(false)
   const [requestStatus, setRequestStatus] = useState('')
-  const [requestError, setRequestError] = useState('')
   const [requestWhatsAppUrl, setRequestWhatsAppUrl] = useState('')
-  const submissionIdRef = useRef<string | null>(null)
   const { openBooking } = useBooking()
 
   const nextSlide = useCallback(() => {
@@ -61,7 +58,7 @@ export default function Hero() {
 
   const slide = heroSlides[currentSlide]
 
-  async function submitServiceRequest(event: React.FormEvent<HTMLFormElement>) {
+  function submitServiceRequest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
@@ -72,13 +69,6 @@ export default function Hero() {
     const postalCode = String(data.get('postalCode') ?? '').trim()
     const preferredDate = String(data.get('preferredDate') ?? '').trim()
     const preferredTime = String(data.get('preferredTime') ?? '').trim()
-    const message = [
-      'Home service request',
-      `Address: ${address || 'Not provided'}`,
-      `Postal code: ${postalCode || 'Not provided'}`,
-      `Preferred date: ${preferredDate || 'Flexible'}`,
-      `Preferred time: ${preferredTime || 'Flexible'}`,
-    ].join('\n')
     const whatsappMessage = [
       '*APPLICARE HOME SERVICE REQUEST*',
       '',
@@ -93,37 +83,9 @@ export default function Hero() {
     const whatsAppUrl = `https://wa.me/254704118177?${new URLSearchParams({ text: whatsappMessage }).toString()}`
     setRequestWhatsAppUrl(whatsAppUrl)
     setRequestStatus('')
-    setRequestError('')
-    setIsRequestSubmitting(true)
     window.open(whatsAppUrl, '_blank', 'noopener,noreferrer')
-
-    const submissionId = submissionIdRef.current ?? crypto.randomUUID()
-    submissionIdRef.current = submissionId
-    try {
-      const response = await fetch('/api/contact-enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          submissionId,
-          name,
-          phone,
-          email,
-          subject: 'Home service request',
-          message,
-        }),
-      })
-      const result = await response.json() as { message?: string }
-      if (!response.ok) {
-        throw new Error(result.message || 'The email notification could not be sent.')
-      }
-
-      setRequestStatus(`${result.message} Please press Send in WhatsApp to share your request there too.`)
-      form.reset()
-    } catch (error) {
-      setRequestError(error instanceof Error ? error.message : 'Email could not be sent. Please use WhatsApp instead.')
-    } finally {
-      setIsRequestSubmitting(false)
-    }
+    setRequestStatus('WhatsApp opened with your service request. Review it and press Send to submit it.')
+    form.reset()
   }
 
   return (
@@ -231,7 +193,7 @@ export default function Hero() {
           <h2 className="text-white text-lg md:text-xl font-bold mb-1">Request Your Services</h2>
           <p className="text-gray-300 text-[11px] md:text-xs mb-2">Schedule your home appliance repair online – 24/7 availability</p>
           
-          <form onSubmit={submitServiceRequest} onChange={() => { submissionIdRef.current = null }} className="space-y-2">
+          <form onSubmit={submitServiceRequest} className="space-y-2">
             <input 
               type="text" 
               name="name"
@@ -294,18 +256,11 @@ export default function Hero() {
                 {requestWhatsAppUrl && <a className="mt-1 block font-semibold underline" href={requestWhatsAppUrl} target="_blank" rel="noopener noreferrer">Reopen WhatsApp request</a>}
               </p>
             )}
-            {requestError && (
-              <p className="rounded bg-red-900/80 p-2 text-xs text-red-100" role="alert">
-                {requestError}
-                {requestWhatsAppUrl && <a className="mt-1 block font-semibold underline" href={requestWhatsAppUrl} target="_blank" rel="noopener noreferrer">Send request in WhatsApp</a>}
-              </p>
-            )}
             <button 
               type="submit" 
-              disabled={isRequestSubmitting}
               className="w-full bg-orange-500 text-white py-2 text-xs md:text-sm font-bold hover:bg-orange-600 rounded transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
             >
-              {isRequestSubmitting ? 'Sending request…' : 'Send service request'}
+              Send service request in WhatsApp
             </button>
           </form>
         </div>
