@@ -2,8 +2,6 @@ import { getBlogPost, getRelatedPosts, getAllBlogSlugs } from '@/lib/blog-data'
 import BlogPostContent from '@/components/BlogPostContent'
 import { Metadata } from 'next'
 
-export const dynamicParams = false
-
 // Generate static params for all blog posts at build time
 export function generateStaticParams() {
   const slugs = getAllBlogSlugs()

@@ -1,8 +1,6 @@
 import { services } from '@/lib/service-data'
 import ServiceDetailClient from './ServiceDetailClient'
 
-export const dynamicParams = false
-
 export function generateStaticParams() {
   return services.map(({ slug }) => ({ slug }))
 }
